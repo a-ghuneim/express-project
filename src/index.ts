@@ -1,17 +1,22 @@
 
 import express from "express";
 import db from "./config/database.js";
+import categoriesRoutes from "./routes/categories.routes.js";
 
 const app = express();
+app.use(express.json());
 const PORT: number = 3000;
 
 app.use(express.json());
+app.use("/api/categories", categoriesRoutes);
 
 app.get("/", (req, res) => {
   res.json({
     message: "Welcome to the Library Management API",
   });
 });
+
+
 
 async function startServer() {
   try {
