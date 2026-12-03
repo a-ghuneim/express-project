@@ -1,7 +1,7 @@
 import "dotenv/config";
-import knex from "knex";
+import knex, { type Knex } from "knex";
 
-const db = knex({
+export const dbConfig: Knex.Config = {
   client: "pg",
 
   connection: {
@@ -16,6 +16,8 @@ const db = knex({
     min: 0,
     max: 5,
   },
-});
+};
+
+const db = knex(dbConfig);
 
 export default db;

@@ -6,9 +6,14 @@
   "main": "index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "start": "node dist/index.js",
     "build": "tsc",
-    "typecheck": "tsc --noEmit"
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "migrate": "node --loader ts-node/esm ./node_modules/knex/bin/cli.js migrate:latest --knexfile knexfile.ts",
+    "migrate:rollback": "node --loader ts-node/esm ./node_modules/knex/bin/cli.js migrate:rollback --knexfile knexfile.ts",
+    "migrate:make": "node --loader ts-node/esm ./node_modules/knex/bin/cli.js migrate:make --knexfile knexfile.ts",
+    "seed": "node --loader ts-node/esm ./node_modules/knex/bin/cli.js seed:run --knexfile knexfile.ts",
+    "seed:make": "node --loader ts-node/esm ./node_modules/knex/bin/cli.js seed:make --knexfile knexfile.ts"
   },
   "repository": {
     "type": "git",
@@ -24,13 +29,17 @@
   "dependencies": {
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
-    "knex": "^3.3.0",
     "pg": "^8.23.1"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
+    "knex": "^3.3.0",
+    "ts-node": "^10.9.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
   }
 }
