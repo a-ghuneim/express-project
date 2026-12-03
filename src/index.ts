@@ -1,11 +1,22 @@
-import express from "express";
 
+import express from "express";
 import db from "./config/database.js";
+
+const app = express();
+const PORT: number = 3000;
+
+app.use(express.json());
+
+app.get("/", (req, res) => {
+  res.json({
+    message: "Welcome to the Library Management API",
+  });
+});
 
 async function startServer() {
   try {
     const result = await db.raw(
-      "SELECT current_database() AS database, current_user AS username",
+      "SELECT current_database() AS database, current_user AS username"
     );
 
     console.log("Database connected:", result.rows[0]);
@@ -21,13 +32,3 @@ async function startServer() {
 }
 
 void startServer();
-
-const app = express();
-const PORT: number = 3000;
-app.use(express.json());
-app.get("/", (req, res) => {
-  res.json({ message: "Welcome to the Library Management API" });
-});
-app.listen(PORT, () => {
-  console.log(`Server is running on http://localhost:${PORT}`);
-});
