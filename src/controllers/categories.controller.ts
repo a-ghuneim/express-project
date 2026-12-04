@@ -11,26 +11,16 @@ import {
   updateCategorySchema,
 } from "../validators/categories.validator.js";
 
+import type { z } from "zod";
+import type { paginationSchema } from "../validators/common.validator.js";
+
+type Pagination = z.infer<typeof paginationSchema>;
+
 export async function getCategories(
   req: Request,
   res: Response,
 ): Promise<void> {
-  const page = req.query.page === undefined ? 1 : Number(req.query.page);
-
-  const limit = req.query.limit === undefined ? 10 : Number(req.query.limit);
-
-  if (
-    !Number.isSafeInteger(page) ||
-    page < 1 ||
-    !Number.isSafeInteger(limit) ||
-    limit < 1 ||
-    limit > 100
-  ) {
-    res.status(400).json({
-      message: "Invalid page or limit",
-    });
-    return;
-  }
+  const { page, limit } = res.locals.validatedQuery as Pagination;
 
   const result = await getAllCategories(page, limit);
 

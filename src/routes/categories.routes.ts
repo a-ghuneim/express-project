@@ -6,7 +6,12 @@ import {
   putCategory,
   destroyCategory,
 } from "../controllers/categories.controller.js";
-import { validateBody } from "../middleware/validate.middleware.js";
+import {
+  validateBody,
+  validateParams,
+  validateQuery,
+} from "../middleware/validate.middleware.js";
+import { idParamSchema, paginationSchema } from "../validators/common.validator.js";
 
 import {
   createCategorySchema,
@@ -15,13 +20,22 @@ import {
 
 const router = Router();
 
-router.get("/", getCategories);
-router.get("/:id", getCategoryById);
+router.get(
+  "/",
+  validateQuery(paginationSchema),
+  getCategories
+);
+router.get("/:id", validateParams(idParamSchema), getCategoryById);
 
 router.post("/", validateBody(createCategorySchema), storeCategory);
 
-router.put("/:id", validateBody(updateCategorySchema), putCategory);
+router.put(
+  "/:id",
+  validateParams(idParamSchema),
+  validateBody(updateCategorySchema),
+  putCategory,
+);
 
-router.delete("/:id", destroyCategory);
+router.delete("/:id", validateParams(idParamSchema), destroyCategory);
 
 export default router;
