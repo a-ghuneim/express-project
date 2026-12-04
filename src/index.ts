@@ -1,6 +1,7 @@
 
 import express from "express";
 import db from "./config/database.js";
+import { errorHandler } from "./middleware/error.middleware.js";
 import categoriesRoutes from "./routes/categories.routes.js";
 
 const app = express();
@@ -16,7 +17,7 @@ app.get("/", (req, res) => {
   });
 });
 
-
+app.use(errorHandler);
 
 async function startServer() {
   try {
