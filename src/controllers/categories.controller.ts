@@ -66,17 +66,7 @@ export async function storeCategory(
   req: Request,
   res: Response,
 ): Promise<void> {
-  const validation = createCategorySchema.safeParse(req.body);
-
-  if (!validation.success) {
-    res.status(400).json({
-      message: "Validation failed",
-      errors: validation.error.flatten().fieldErrors,
-    });
-    return;
-  }
-
-  const category = await createCategory(validation.data);
+  const category = await createCategory(req.body);
 
   res.status(201).json(category);
 }
@@ -86,25 +76,17 @@ export async function putCategory(req: Request, res: Response): Promise<void> {
 
   if (!Number.isSafeInteger(id) || id <= 0) {
     res.status(400).json({
+      success: false,
       message: "Invalid category ID",
     });
     return;
   }
 
-  const validation = updateCategorySchema.safeParse(req.body);
-
-  if (!validation.success) {
-    res.status(400).json({
-      message: "Validation failed",
-      errors: validation.error.flatten().fieldErrors,
-    });
-    return;
-  }
-
-  const category = await updateCategory(id, validation.data);
+  const category = await updateCategory(id, req.body);
 
   if (!category) {
     res.status(404).json({
+      success: false,
       message: "Category not found",
     });
     return;
