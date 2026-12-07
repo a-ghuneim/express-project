@@ -9,18 +9,32 @@ import {
 import { validateBody, validateParams, validateQuery } from "../middleware/validate.middleware.js";
 import { idParamSchema, paginationSchema } from "../validators/common.validator.js";
 import { createBookSchema, updateBookSchema } from "../validators/books.validator.js";
+import { authorize } from "../middleware/authorize.middleware.js";
 
 const router = Router();
 
 router.get("/", validateQuery(paginationSchema), getBooks);
 router.get("/:id", validateParams(idParamSchema), getBookById);
-router.post("/", validateBody(createBookSchema), storeBook);
+router.post(
+  "/",
+  authorize("admin", "librarian"),
+  validateBody(createBookSchema),
+  storeBook
+);
+
 router.put(
   "/:id",
+  authorize("admin", "librarian"),
   validateParams(idParamSchema),
   validateBody(updateBookSchema),
-  putBook,
+  putBook
 );
-router.delete("/:id", validateParams(idParamSchema), destroyBook);
+
+router.delete(
+  "/:id",
+  authorize("admin"),
+  validateParams(idParamSchema),
+  destroyBook
+);
 
 export default router;

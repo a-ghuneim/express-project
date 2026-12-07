@@ -9,18 +9,19 @@ import {
 import { validateBody, validateParams, validateQuery } from "../middleware/validate.middleware.js";
 import { idParamSchema, paginationSchema } from "../validators/common.validator.js";
 import { createCategorySchema, updateCategorySchema } from "../validators/categories.validator.js";
+import { authorize } from "../middleware/authorize.middleware.js";
 
 const router = Router();
 
 router.get("/", validateQuery(paginationSchema), getCategories);
 router.get("/:id", validateParams(idParamSchema), getCategoryById);
-router.post("/", validateBody(createCategorySchema), storeCategory);
+router.post("/", authorize("admin", "librarian"), validateBody(createCategorySchema), storeCategory);
 router.put(
-  "/:id",
+  "/:id", authorize("admin", "librarian"),
   validateParams(idParamSchema),
   validateBody(updateCategorySchema),
   putCategory,
 );
-router.delete("/:id", validateParams(idParamSchema), destroyCategory);
+router.delete("/:id", authorize("admin"), validateParams(idParamSchema), destroyCategory);
 
 export default router;
