@@ -4,7 +4,6 @@ import { AppError } from "../errors/AppError.js";
 
 interface DatabaseError {
   code?: string;
-  constraint?: string;
 }
 
 export function errorHandler(
@@ -13,6 +12,11 @@ export function errorHandler(
   res: Response,
   next: NextFunction,
 ): void {
+  if (res.headersSent) {
+    next(err);
+    return;
+  }
+
   if (err instanceof AppError) {
     res.status(err.statusCode).json({
       success: false,
@@ -22,12 +26,20 @@ export function errorHandler(
   }
 
   if (typeof err === "object" && err !== null) {
+    if ("type" in err && err.type === "entity.parse.failed") {
+      res.status(400).json({
+        success: false,
+        message: "Invalid JSON body",
+      });
+      return;
+    }
+
     const dbError = err as DatabaseError;
 
     if (dbError.code === "23503") {
       res.status(409).json({
         success: false,
-        message: "This record is referenced by another record",
+        message: "This operation conflicts with a record relationship",
       });
       return;
     }

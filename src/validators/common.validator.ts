@@ -1,7 +1,11 @@
 import { z } from "zod";
 
+const MAX_DATABASE_ID = 2_147_483_647;
+
+export const databaseIdSchema = z.number().int().positive().max(MAX_DATABASE_ID);
+
 export const idParamSchema = z.object({
-  id: z.coerce.number().int().positive().safe(),
+  id: z.coerce.number().pipe(databaseIdSchema),
 });
 
 
