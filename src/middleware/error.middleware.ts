@@ -49,7 +49,7 @@ export function errorHandler(
     }
   }
 
-  console.error("Unexpected error:", err);
+  console.error("Unexpected request error");
 
   res.status(500).json({
     success: false,

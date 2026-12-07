@@ -1,16 +1,14 @@
-
 import type { Request, Response } from "express";
-import { registerStaff, loginStaff, getCurrentStaff } from "../services/auth.service.js";
-import type { RegisterInput, LoginInput } from "../validators/auth.validator.js";
-import { AppError } from "../errors/AppError.js";
+import { accessCookieName, accessCookieOptions, accessTokenLifetime } from "../config/auth.js";
+import { loginStaff } from "../services/auth.service.js";
+import { createStaff } from "../services/staff.service.js";
+import type { Staff } from "../types/staff.js";
+import type { LoginInput } from "../validators/auth.validator.js";
+import type { CreateStaffInput } from "../validators/staff.validator.js";
 
-export async function register(
-  req: Request,
-  res: Response
-): Promise<void> {
-  const data = req.body as RegisterInput;
-
-  const staff = await registerStaff(data);
+export async function register(req: Request<{}, unknown, CreateStaffInput>, res: Response): Promise<void> {
+  const admin = res.locals.staff as Staff;
+  const { updated_at, ...staff } = await createStaff({ ...req.body, role: "assistant" }, admin.id);
 
   res.status(201).json({
     message: "Staff registered successfully",
@@ -18,21 +16,12 @@ export async function register(
   });
 }
 
+export async function login(req: Request<{}, unknown, LoginInput>, res: Response): Promise<void> {
+  const result = await loginStaff(req.body);
 
-export async function login(
-  req: Request,
-  res: Response
-): Promise<void> {
-  const data = req.body as LoginInput;
-
-  const result = await loginStaff(data);
-
-  res.cookie("access_token", result.token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 1000,
+  res.cookie(accessCookieName, result.token, {
+    ...accessCookieOptions(),
+    maxAge: accessTokenLifetime * 1000,
   });
 
   res.status(200).json({
@@ -41,37 +30,11 @@ export async function login(
   });
 }
 
-
-export async function me(
-  req: Request,
-  res: Response
-): Promise<void> {
-  const staffId = res.locals.staffId as number;
-
-  const staff = await getCurrentStaff(staffId);
-
-  if (!staff) {
-    throw new AppError(401, "Staff account no longer exists");
-  }
-
-  res.status(200).json({
-    data: staff,
-  });
+export function me(_req: Request, res: Response): void {
+  res.status(200).json({ data: res.locals.staff });
 }
 
-
-export function logout(
-  req: Request,
-  res: Response
-): void {
-  res.clearCookie("access_token", {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-  });
-
-  res.status(200).json({
-    message: "Logged out successfully",
-  });
+export function logout(_req: Request, res: Response): void {
+  res.clearCookie(accessCookieName, accessCookieOptions());
+  res.status(200).json({ message: "Logged out successfully" });
 }

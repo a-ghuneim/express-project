@@ -2,9 +2,10 @@ import { z } from "zod";
 import { databaseIdSchema } from "./common.validator.js";
 
 const dailyRentSchema = z.union([
-  z.number().nonnegative().max(99_999_999.99).transform(String),
+  z.number().positive().max(99_999_999.99).transform(String),
   z.string().trim(),
-]).pipe(z.string().regex(/^\d{1,8}(\.\d{1,2})?$/));
+]).pipe(z.string().regex(/^\d{1,8}(\.\d{1,2})?$/))
+  .refine((value) => Number(value) > 0, "Daily rent must be greater than zero");
 
 export const createBookSchema = z.strictObject({
   title: z.string().trim().min(1).max(255),

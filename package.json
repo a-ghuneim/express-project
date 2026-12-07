@@ -9,6 +9,8 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test test/api.test.mjs",
+    "bootstrap:admin": "tsx src/database/bootstrap-admin.ts",
     "migrate": "tsx ./node_modules/knex/bin/cli.js migrate:latest --knexfile knexfile.ts",
     "migrate:rollback": "tsx ./node_modules/knex/bin/cli.js migrate:rollback --knexfile knexfile.ts",
     "migrate:make": "tsx ./node_modules/knex/bin/cli.js migrate:make --knexfile knexfile.ts",

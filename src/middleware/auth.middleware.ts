@@ -1,79 +1,41 @@
-
 import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
-import db from "../config/database.js";
+import { accessCookieName, accessTokenAlgorithm, getJwtSecret } from "../config/auth.js";
+import { AppError } from "../errors/AppError.js";
+import { findStaffById } from "../services/staff.service.js";
+import { databaseIdSchema } from "../validators/common.validator.js";
 
-export async function authenticate(
-  req: Request,
-  res: Response,
-  next: NextFunction
-): Promise<void> {
-  const token = req.cookies?.access_token;
-
+export async function authenticate(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const token: unknown = req.cookies?.[accessCookieName];
   if (typeof token !== "string" || !token) {
-    res.status(401).json({
-      success: false,
-      message: "Authentication required",
-    });
-    return;
+    throw new AppError(401, "Authentication required");
   }
 
-  const jwtSecret = process.env.JWT_SECRET;
-
-  if (!jwtSecret) {
-    throw new Error("JWT_SECRET is not configured");
-  }
-
-  let staffId: number;
-
+  const secret = getJwtSecret();
+  let decoded: string | jwt.JwtPayload;
   try {
-    const decoded = jwt.verify(token, jwtSecret, {
-      algorithms: ["HS256"],
-    });
-
-    if (
-      typeof decoded === "string" ||
-      typeof decoded.staffId !== "number" ||
-      !Number.isSafeInteger(decoded.staffId) ||
-      decoded.staffId <= 0
-    ) {
-      res.status(401).json({
-        success: false,
-        message: "Invalid authentication token",
-      });
-      return;
-    }
-
-    staffId = decoded.staffId;
+    decoded = jwt.verify(token, secret, { algorithms: [accessTokenAlgorithm] });
   } catch (error) {
-    if (
-      error instanceof jwt.JsonWebTokenError ||
-      error instanceof jwt.NotBeforeError
-    ) {
-      res.status(401).json({
-        success: false,
-        message: "Invalid or expired authentication token",
-      });
-      return;
+    if (error instanceof jwt.JsonWebTokenError) {
+      throw new AppError(401, "Invalid or expired authentication token");
     }
-
     throw error;
   }
 
-  const staff = await db("staff")
-    .select("id")
-    .where("id", staffId)
-    .first();
-
-  if (!staff) {
-    res.status(401).json({
-      success: false,
-      message: "Staff account no longer exists",
-    });
-    return;
+  if (typeof decoded === "string" || typeof decoded.exp !== "number" || !Number.isFinite(decoded.exp)) {
+    throw new AppError(401, "Invalid authentication token");
   }
 
-  res.locals.staffId = staff.id;
+  const staffId = databaseIdSchema.safeParse(decoded.staffId);
+  if (!staffId.success) {
+    throw new AppError(401, "Invalid authentication token");
+  }
 
+  const staff = await findStaffById(staffId.data);
+  if (!staff) {
+    throw new AppError(401, "Staff account no longer exists");
+  }
+
+  res.locals.staff = staff;
   next();
 }
