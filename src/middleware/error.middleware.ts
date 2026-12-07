@@ -2,13 +2,9 @@ import type { Request, Response, NextFunction } from "express";
 
 import { AppError } from "../errors/AppError.js";
 
-interface DatabaseError {
-  code?: string;
-}
-
 export function errorHandler(
   err: unknown,
-  req: Request,
+  _req: Request,
   res: Response,
   next: NextFunction,
 ): void {
@@ -34,9 +30,9 @@ export function errorHandler(
       return;
     }
 
-    const dbError = err as DatabaseError;
+    const code = "code" in err ? err.code : undefined;
 
-    if (dbError.code === "23503") {
+    if (code === "23503") {
       res.status(409).json({
         success: false,
         message: "This operation conflicts with a record relationship",
@@ -44,7 +40,7 @@ export function errorHandler(
       return;
     }
 
-    if (dbError.code === "23505") {
+    if (code === "23505") {
       res.status(409).json({
         success: false,
         message: "A record with this value already exists",

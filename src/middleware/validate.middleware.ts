@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import { z } from "zod";
 
-export function validateBody<T extends z.ZodType>(schema: T) {
+export function validateBody(schema: z.ZodType) {
   return (req: Request, res: Response, next: NextFunction): void => {
     const result = schema.safeParse(req.body);
 
@@ -20,7 +20,7 @@ export function validateBody<T extends z.ZodType>(schema: T) {
   };
 }
 
-export function validateParams<T extends z.ZodType>(schema: T) {
+export function validateParams(schema: z.ZodType) {
   return (req: Request, res: Response, next: NextFunction): void => {
     const result = schema.safeParse(req.params);
 
@@ -36,16 +36,8 @@ export function validateParams<T extends z.ZodType>(schema: T) {
     next();
   };
 }
-
-
-export function validateQuery<T extends z.ZodType>(
-  schema: T
-) {
-  return (
-    req: Request,
-    res: Response,
-    next: NextFunction
-  ): void => {
+export function validateQuery(schema: z.ZodType) {
+  return (req: Request, res: Response, next: NextFunction): void => {
     const result = schema.safeParse(req.query);
 
     if (!result.success) {
